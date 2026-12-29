@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1713" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="نسيج الامتلاء" />
+  <meta name="description" content="لعبة 2D أكشن ومنصات عربية بنظام الكثافة والخيوط والأقنعة المكتملة والنظارة المندمجة — قابلة للتثبيت على الهاتف والكمبيوتر." />
+  <title>نَسِيجُ الامْتِلَاء | Weave of Fullness</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Title Screen -->
+    <section id="title-screen" class="overlay-screen">
+      <svg class="title-emblem" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="maskG" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f7efe0" />
+            <stop offset="70%" stop-color="#cfc0a4" />
+            <stop offset="100%" stop-color="#7c6c52" />
+          </radialGradient>
+          <radialGradient id="lensG" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ffe7a8" />
+            <stop offset="65%" stop-color="#d89b44" />
+            <stop offset="100%" stop-color="#6e4b1e" />
+          </radialGradient>
+        </defs>
+        <path d="M18 68 C6 58, 12 36, 28 32 M102 68 C114 58, 108 36, 92 32 M22 86 C30 104, 48 110, 60 110 C72 110, 90 104, 98 86" fill="none" stroke="#d89b44" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M60 14 C38 14, 28 32, 30 58 C32 82, 46 102, 60 104 C74 102, 88 82, 90 58 C92 32, 82 14, 60 14 Z" fill="url(#maskG)" stroke="#5b4d38" stroke-width="2"/>
+        <!-- Integrated glasses: frame, bridge, nose pads, dual lenses -->
+        <circle cx="44" cy="52" r="14" fill="url(#lensG)" stroke="#3b2f21" stroke-width="3.2"/>
+        <circle cx="76" cy="52" r="14" fill="url(#lensG)" stroke="#3b2f21" stroke-width="3.2"/>
+        <path d="M58 51 Q60 47 62 51" fill="none" stroke="#3b2f21" stroke-width="3.2"/>
+        <path d="M55 57 L57 61 M65 57 L63 61" fill="none" stroke="#3b2f21" stroke-width="2"/>
+        <path d="M29 48 L30 52 M91 48 L90 52" fill="none" stroke="#3b2f21" stroke-width="3"/>
+      </svg>
+      <h1 class="game-title">نَسِيجُ الامْتِلَاء</h1>
+      <p class="game-subtitle">
+        عالم كثيف يقف ضد الفراغ؛ خيوطٌ تُولَد من الجسد نفسه وتُنسَج بعد سنِّ العاشرة مع نضج الوعي،
+        وأقنعة مكتملة تندمج بها نظارة كشف العُقد.
+      </p>
+      <div class="btn-row">
+        <button id="btn-start" class="btn">ابدأ المشهد الافتتاحي</button>
+        <button id="btn-continue" class="btn secondary hidden">متابعة الحفظ</button>
+        <button id="btn-quick-play" class="btn secondary">دخول مباشر للّعب</button>
+        <button id="btn-install-pwa" class="btn secondary hidden">تثبيت كتطبيق</button>
+      </div>
+      <div class="controls-strip">
+        <span><span class="keycap">A/D</span> أو <span class="keycap">←/→</span> حركة</span>
+        <span><span class="keycap">Space/W</span> قفز + قفز جدار</span>
+        <span><span class="keycap">J/Z</span> خفيف</span>
+        <span><span class="keycap">K/X</span> ثقيل</span>
+        <span><span class="keycap">L/C/Shift</span> وتر / تأرجح / اندفاع</span>
+        <span><span class="keycap">E/Q</span> رؤية النظارة</span>
+        <span><span class="keycap">F</span> تفاعل</span>
+        <span><span class="keycap">Tab/B</span> الشنطة الكروس</span>
+      </div>
+    </section>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-vitals">
+          <svg id="hud-mask-svg" class="hud-mask-mini" viewBox="0 0 64 64" aria-label="حالة القناع والنظارة"></svg>
+          <div class="vitals-bars">
+            <div id="hp-knots" class="masks-hp"></div>
+            <div class="meter-row">
+              <span>خفيف</span>
+              <div class="meter-track"><div id="meter-light" class="meter-fill light"></div></div>
+            </div>
+            <div class="meter-row">
+              <span>ثقيل</span>
+              <div class="meter-track"><div id="meter-heavy" class="meter-fill heavy"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="zone-badge" class="zone-badge">مِرسَى النَّيْزَك</div>
+          <div id="env-chip" class="env-chip">غبار كثيف متزن</div>
+        </div>
+
+        <div class="hud-actions-top">
+          <button id="btn-lens" class="hud-pill-btn" title="رؤية النظارة (E)">العدسة</button>
+          <button id="btn-bag" class="hud-pill-btn" title="الشنطة الكروس (Tab)">الشنطة</button>
+          <button id="btn-touch-toggle" class="hud-pill-btn" title="إظهار/إخفاء أزرار اللمس">لمس</button>
+          <button id="btn-audio" class="hud-pill-btn" title="الصوت">صوت</button>
+        </div>
+      </div>
+
+      <div id="boss-bar-wrap">
+        <div class="boss-meta">
+          <span id="boss-name">النّسّاج المُثقَل</span>
+          <span id="boss-phase" class="boss-phase-label">المرحلة ١: الرسوّ</span>
+        </div>
+        <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="toast-stack"></div>
+
+    <button id="interact-prompt" type="button"></button>
+
+    <div id="narrative-bar">
+      <div id="narrative-speaker" class="narrative-speaker"></div>
+      <div id="narrative-text" class="narrative-text"></div>
+      <div class="narrative-actions">
+        <button id="btn-narrative-next" class="btn small">متابعة</button>
+        <button id="btn-narrative-skip" class="btn small secondary">تخطي</button>
+      </div>
+    </div>
+
+    <!-- Crossbody Bag / Notebook / Lens Wipe / Crest-Charm Forge -->
+    <div id="bag-modal" class="hidden" role="dialog" aria-modal="true" aria-label="الشنطة الكروس والكراسة">
+      <div class="bag-shell">
+        <div class="bag-header">
+          <h2 class="bag-title">الشنطة الكروس — كراسة الملاحظات والتجهيزات</h2>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="bag-shard-pill" class="quest-tag main">شظايا: 0</span>
+            <button id="btn-bag-close" class="btn small secondary">إغلاق</button>
+          </div>
+        </div>
+        <div class="bag-tabs">
+          <button class="bag-tab active" data-tab="quests">المهام والكراسة</button>
+          <button class="bag-tab" data-tab="lens">النظارة والمسح</button>
+          <button class="bag-tab" data-tab="loadout">الكريست والتشارمز</button>
+          <button class="bag-tab" data-tab="map">خريطة العالم</button>
+          <button class="bag-tab" data-tab="lore">القوانين والفصائل</button>
+        </div>
+        <div id="bag-body" class="bag-body"></div>
+      </div>
+    </div>
+
+    <!-- Touch Controls (mobile + toggleable desktop) -->
+    <div id="touch-controls">
+      <div class="touch-cluster touch-pad">
+        <button class="touch-btn" data-key="right" aria-label="يمين">▶</button>
+        <button class="touch-btn" data-key="left" aria-label="يسار">◀</button>
+        <button class="touch-btn" data-key="down" aria-label="أسفل">▼</button>
+      </div>
+      <div class="touch-cluster touch-action-grid">
+        <button class="touch-btn" data-action="lens" aria-label="رؤية العدسة">عدسة</button>
+        <button class="touch-btn thread" data-action="thread" aria-label="وتر أو تأرجح أو اندفاع">وتر</button>
+        <button class="touch-btn big" data-action="jump" aria-label="قفز">قفز</button>
+        <button class="touch-btn" data-action="interact" aria-label="تفاعل">تفاعل</button>
+        <button class="touch-btn light" data-action="light" aria-label="ضربة خفيفة">خفيف</button>
+        <button class="touch-btn heavy" data-action="heavy" aria-label="ضربة ثقيلة">ثقيل</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
